@@ -12,15 +12,24 @@ import 'log.dart';
 class AuditLog {
   AuditLog({StringSink? sink, DateTime Function()? clock})
     : _sink = sink,
+      _path = null,
       _clock = clock ?? DateTime.now;
 
-  /// Opens (appends to) [path], creating parent directories.
-  factory AuditLog.toFile(String path) {
+  /// Opens (appends to) [path], creating parent directories. The file is
+  /// created with the process umask; run the service with `umask 077` or
+  /// restrict the directory (see docs/tls-setup.md).
+  AuditLog.toFile(String path, {DateTime Function()? clock})
+    : _path = path,
+      _sink = _open(path),
+      _clock = clock ?? DateTime.now;
+
+  static IOSink _open(String path) {
     final file = File(path)..parent.createSync(recursive: true);
-    return AuditLog(sink: file.openWrite(mode: FileMode.append));
+    return file.openWrite(mode: FileMode.append);
   }
 
-  final StringSink? _sink;
+  final String? _path;
+  StringSink? _sink;
   final DateTime Function() _clock;
   final Log _log = Log('audit');
 
@@ -93,6 +102,20 @@ class AuditLog {
     _sink?.writeln(jsonEncode(entry));
     // The general log gets the same event with personal data masked.
     _log.info(event, entry);
+  }
+
+  /// Re-opens the file after an external rotation (logrotate, newsyslog).
+  /// Triggered by `SIGHUP` in `bin/server.dart`.
+  Future<void> reopen() async {
+    final path = _path;
+    if (path == null) return;
+    final old = _sink;
+    _sink = _open(path);
+    if (old is IOSink) {
+      await old.flush();
+      await old.close();
+    }
+    _log.info('audit log reopened', {'path': path});
   }
 
   Future<void> close() async {

@@ -33,6 +33,16 @@ Future<void> main() async {
     exit(0);
   }
 
+  // Optional PID file, e.g. for newsyslog on macOS.
+  final pidFile = Platform.environment['PID_FILE'];
+  if (pidFile != null && pidFile.isNotEmpty) {
+    File(pidFile).writeAsStringSync('$pid\n');
+  }
+
   ProcessSignal.sigint.watch().listen(shutdown);
-  if (!Platform.isWindows) ProcessSignal.sigterm.watch().listen(shutdown);
+  if (!Platform.isWindows) {
+    ProcessSignal.sigterm.watch().listen(shutdown);
+    // Log rotation: re-open the audit log file.
+    ProcessSignal.sighup.watch().listen((_) => audit.reopen());
+  }
 }

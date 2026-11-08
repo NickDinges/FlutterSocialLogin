@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Runs the backend as a user service (LaunchAgent).
+  Replace /Users/YOU and copy to ~/Library/LaunchAgents/, then:
+    launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.example.social-login-backend.plist
+  Stop:
+    launchctl bootout gui/$(id -u)/com.example.social-login-backend
+  Rotate audit log: launchctl kill HUP gui/$(id -u)/com.example.social-login-backend
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.example.social-login-backend</string>
+
+  <!-- Built with: cd backend && dart compile exe bin/server.dart -o build/server -->
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/YOU/social-login/backend/build/server</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/Users/YOU/social-login/backend</string>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <!-- Only reachable through nginx -->
+    <key>HOST</key><string>127.0.0.1</string>
+    <key>PORT</key><string>8081</string>
+    <key>TRUSTED_PROXIES</key><string>127.0.0.1,::1</string>
+    <key>LOG_LEVEL</key><string>info</string>
+    <key>LOG_FORMAT</key><string>json</string>
+    <key>AUDIT_LOG_FILE</key><string>/Users/YOU/social-login/data/audit.jsonl</string>
+    <key>PID_FILE</key><string>/Users/YOU/social-login/data/backend.pid</string>
+
+    <key>GOOGLE_CLIENT_IDS</key><string>1234-ios.apps.googleusercontent.com</string>
+    <key>GOOGLE_REDIRECT_URIS</key><string>com.googleusercontent.apps.1234-ios:/oauth2redirect</string>
+    <!-- Secrets as files (chmod 600), never inline: -->
+    <key>APPLE_PRIVATE_KEY_FILE</key><string>/Users/YOU/social-login/secrets/apple_auth_key.p8</string>
+  </dict>
+
+  <!-- Files are created with mode 600 (audit log contains personal data). -->
+  <key>Umask</key>
+  <integer>63</integer>
+
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>10</integer>
+  <key>StandardOutPath</key>
+  <string>/Users/YOU/social-login/data/backend.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/YOU/social-login/data/backend.log</string>
+</dict>
+</plist>

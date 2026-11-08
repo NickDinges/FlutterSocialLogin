@@ -1,0 +1,27 @@
+# /etc/logrotate.d/social-login
+# 30 days retention for the audit log (personal data: e-mail, IP).
+/var/log/social-login-backend/audit.jsonl {
+    daily
+    rotate 30
+    maxage 30
+    compress
+    delaycompress
+    missingok
+    notifempty
+    postrotate
+        systemctl reload social-login-backend >/dev/null 2>&1 || true
+    endscript
+}
+
+/var/log/nginx/social-login.*.log {
+    daily
+    rotate 14
+    compress
+    delaycompress
+    missingok
+    notifempty
+    sharedscripts
+    postrotate
+        [ -s /run/nginx.pid ] && kill -USR1 "$(cat /run/nginx.pid)"
+    endscript
+}

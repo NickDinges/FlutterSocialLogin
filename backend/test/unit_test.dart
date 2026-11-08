@@ -130,4 +130,20 @@ void main() {
     expect(described, contains('clientSecretConfigured: true'));
     dir.deleteSync(recursive: true);
   });
+
+  test('audit log can be re-opened after rotation', () async {
+    final dir = Directory.systemTemp.createTempSync();
+    final path = '${dir.path}/audit.jsonl';
+    final audit = AuditLog.toFile(path);
+    audit.rateLimited(clientIp: '1.1.1.1', path: '/a');
+    await audit.reopen(); // flushes the old sink
+    File(path).renameSync('$path.1'); // what logrotate/newsyslog do
+    await audit.reopen();
+    audit.rateLimited(clientIp: '2.2.2.2', path: '/b');
+    await audit.close();
+    expect(File('$path.1').readAsStringSync(), contains('1.1.1.1'));
+    expect(File(path).readAsStringSync(), contains('2.2.2.2'));
+    expect(File(path).readAsStringSync(), isNot(contains('1.1.1.1')));
+    dir.deleteSync(recursive: true);
+  });
 }
