@@ -8,7 +8,8 @@
     sudo chmod 644 /Library/LaunchDaemons/com.example.certbot-renew.plist
     sudo launchctl bootstrap system /Library/LaunchDaemons/com.example.certbot-renew.plist
   Test: sudo certbot renew (with the dry-run option)
-  Intel Macs: replace /opt/homebrew with /usr/local.
+  certbot lives in /opt/certbot (pip venv, see setup-letsencrypt.sh).
+  Intel Macs: replace /opt/homebrew/bin/nginx with /usr/local/bin/nginx.
 -->
 <plist version="1.0">
 <dict>
@@ -16,7 +17,7 @@
   <string>com.example.certbot-renew</string>
   <key>ProgramArguments</key>
   <array>
-    <string>/opt/homebrew/bin/certbot</string>
+    <string>/opt/certbot/bin/certbot</string>
     <string>renew</string>
     <string>--quiet</string>
     <string>--deploy-hook</string>

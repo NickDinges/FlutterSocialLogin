@@ -10,7 +10,12 @@ set -a && . ./.env && set +a
 dart run bin/server.dart                   # oder: docker build -t social-login-backend .
 ```
 
-Für den Betrieb mit TLS siehe **[docs/tls-setup.md](../docs/tls-setup.md)**: nginx, macOS lokal mit mkcert, öffentlich mit Let's Encrypt, Cloudflare Tunnel, Dienste und Log-Rotation.
+Für den Betrieb mit HTTPS siehe **[docs/tls-setup.md](../docs/tls-setup.md)**: Let's Encrypt mit nginx auf macOS und Linux, Dienste, Log-Rotation. Gefahren stehen gesammelt in [docs/sicherheit.md](../docs/sicherheit.md).
+
+> [!CAUTION]
+> * Starte das Backend hinter nginx immer mit `HOST=127.0.0.1` und `TRUSTED_PROXIES=127.0.0.1,::1`.
+> * Gib Secrets nur als Dateien (`*_FILE`) mit Rechten `600` an. Die Datei `.env` wird nie committet.
+> * Nutzer und Sessions liegen derzeit **im Arbeitsspeicher** und sind nach einem Neustart verloren, siehe [docs/bekannte-grenzen.md](../docs/bekannte-grenzen.md#backend).
 
 ## Endpunkte
 
@@ -90,6 +95,9 @@ Jede Logzeile eines Requests enthält `requestId` und `ip`. Die Request-ID kommt
 ```
 
 ### Datenschutz
+
+> [!CAUTION]
+> Das Audit-Log enthält E-Mail- und IP-Adressen im Klartext.
 
 E-Mail-Adresse und IP-Adresse im Audit-Log sind personenbezogene Daten. Für das Protokollieren zur Missbrauchserkennung kommt in der Regel Art. 6 Abs. 1 lit. f DSGVO als Rechtsgrundlage in Frage. Folgendes ist dabei nötig:
 

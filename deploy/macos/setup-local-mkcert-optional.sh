@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
+# OPTIONAL - only if Let's Encrypt is not possible (no internet / no domain).
+# The recommended way is deploy/macos/setup-letsencrypt.sh.
+#
 # Local TLS for the social login backend on macOS:
 # mkcert (free local CA) + Homebrew nginx on https://localhost:8443.
 #
-# Usage: deploy/macos/setup-local-tls.sh [backend-port]   (default 8081)
+# Usage: deploy/macos/setup-local-mkcert-optional.sh [backend-port]   (default 8081)
 set -euo pipefail
 
 BACKEND_PORT="${1:-8081}"
