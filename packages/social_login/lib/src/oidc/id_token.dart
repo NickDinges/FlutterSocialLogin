@@ -53,6 +53,9 @@ class IdToken {
   String? get givenName => _string('given_name');
   String? get familyName => _string('family_name');
   String? get picture => _string('picture');
+  String? get phoneNumber => _string('phone_number');
+
+  bool? get phoneNumberVerified => _boolClaim('phone_number_verified');
 
   /// `aud` may be a single string or an array (OIDC Core §2).
   List<String> get audiences {
@@ -63,8 +66,10 @@ class IdToken {
   }
 
   /// Some providers (Apple) encode booleans as strings.
-  bool? get emailVerified {
-    final value = claims['email_verified'];
+  bool? get emailVerified => _boolClaim('email_verified');
+
+  bool? _boolClaim(String key) {
+    final value = claims[key];
     if (value is bool) return value;
     if (value == 'true') return true;
     if (value == 'false') return false;

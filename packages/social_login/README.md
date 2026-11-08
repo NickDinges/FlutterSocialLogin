@@ -85,6 +85,40 @@ Für weitere Schemes (z. B. das Google-Schema) oder verifizierte App Links fügs
 
 **iOS / macOS**: Für Custom Schemes ist keine `Info.plist`-Änderung nötig, weil `ASWebAuthenticationSession` den Callback selbst abfängt. Für Sign in with Apple fügst du in Xcode unter *Signing & Capabilities* die Capability **Sign in with Apple** hinzu. Unter macOS braucht die App zusätzlich das Entitlement `com.apple.security.network.client`. HTTPS-Callbacks (Universal Links) funktionieren ab iOS 17.4 und macOS 14.4 und benötigen Associated Domains.
 
+## Profildaten: was welcher Anbieter liefert
+
+`SocialAuthResult.user` (`SocialUser`) enthält, was verfügbar ist: `givenName`, `familyName`, `email` plus `emailVerified`, `phoneNumber` plus `phoneNumberVerified` sowie `address` (`SocialAddress`, OIDC §5.1.1). Die Daten stammen aus den validierten ID-Token-Claims und/oder aus dem `user`-Objekt deiner Backend-Antwort. Bei Konflikten gewinnt das Backend.
+
+| Anbieter | Vor- und Nachname | E-Mail | Telefon | Adresse |
+|---|---|---|---|---|
+| Apple | ✓ (nur beim **ersten** Login) | ✓ (oft `@privaterelay.appleid.com`) | ✗ | ✗ |
+| Google | ✓ | ✓, verifiziert | nur Backend über People API¹ | nur Backend über People API¹ |
+| Microsoft | ✓ | ✓, aber **nicht** als verifiziert gekennzeichnet | Graph `mobilePhone` (meist nur Geschäftskonten) | ✗ |
+| Facebook | ✓ (Backend über Graph API) | ✓, falls hinterlegt | ✗ | ✗ |
+| Amazon | ein Namensfeld | ✓ | ✗ | nur PLZ (Scope `postal_code`) |
+| GitHub | ein Namensfeld | über `/user/emails` (mit `verified`) | ✗ | ✗ |
+| LinkedIn | ✓ | ✓ | ✗ | ✗ |
+| X | ein Namensfeld | nur mit Zusatzfreigabe | ✗ | ✗ |
+| Generisches OIDC | ✓ | ✓ | Scope `phone` | Scope `address` |
+
+¹ Die Scopes `user.phonenumbers.read` und `user.addresses.read` sind bei Google „sensitive scopes“. Sie erfordern eine Verifizierung der App durch Google und machen den Zustimmungsbildschirm abschreckender.
+
+**Konsequenz:** Telefonnummer und Lieferadresse liefert praktisch kein Anbieter zuverlässig. Die App behandelt Anbieterdaten deshalb nur als **Vorbelegung**, die der Nutzer bestätigt oder ergänzt (siehe Demo-App). Wenn dein Backend Profildaten über Anbieter-APIs ermittelt, gibt es sie so zurück:
+
+```json
+{
+  "sessionToken": "…",
+  "user": {
+    "sub": "…", "given_name": "…", "family_name": "…",
+    "email": "…", "email_verified": true,
+    "phone_number": "+491711234567", "phone_number_verified": false,
+    "address": { "street_address": "…", "postal_code": "…", "locality": "…", "country": "DE" }
+  }
+}
+```
+
+Alle Werte werden defensiv geparst: falsche Typen, leere Werte und zu lange Werte (über 512 Zeichen) werden verworfen, Bild-URLs nur über HTTPS akzeptiert.
+
 ## Sicherheitsmodell
 
 ### Was das Paket erzwingt

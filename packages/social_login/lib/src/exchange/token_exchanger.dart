@@ -37,6 +37,9 @@ abstract interface class TokenExchanger {
 /// ```
 ///
 /// Any 2xx JSON object response is returned as [SocialAuthResult.session].
+/// An optional `user` object in the response (OIDC claim names: `sub`,
+/// `email`, `email_verified`, `given_name`, `family_name`, `phone_number`,
+/// `phone_number_verified`, `address`) becomes [SocialAuthResult.user].
 class BackendTokenExchanger implements TokenExchanger {
   BackendTokenExchanger({
     required this.endpoint,
@@ -109,17 +112,17 @@ class BackendTokenExchanger implements TokenExchanger {
         providerId: provider.id,
       );
     }
+    // The backend's view of the user (verified server side) wins; data from
+    // the front channel only fills gaps.
     final idToken = grant.idToken;
+    final fromBackend = SocialUser.fromJson(provider.id, body['user']);
+    final fromDevice = idToken == null
+        ? null
+        : SocialUser.fromIdToken(provider.id, idToken, hints: grant.userHints);
     return SocialAuthResult(
       providerId: provider.id,
       session: Map.unmodifiable(body),
-      user: idToken == null
-          ? null
-          : SocialUser.fromIdToken(
-              provider.id,
-              idToken,
-              hints: grant.userHints,
-            ),
+      user: fromBackend?.mergeWith(fromDevice) ?? fromDevice,
     );
   }
 }

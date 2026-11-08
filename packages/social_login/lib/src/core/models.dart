@@ -86,12 +86,67 @@ class OAuthTokens {
       'hasIdToken: ${idToken != null}, <tokens redacted>)';
 }
 
-/// Basic profile information about the signed-in user.
+/// Postal address as defined by OpenID Connect Core §5.1.1.
+@immutable
+class SocialAddress {
+  const SocialAddress({
+    this.formatted,
+    this.streetAddress,
+    this.locality,
+    this.region,
+    this.postalCode,
+    this.country,
+  });
+
+  /// Parses an OIDC `address` claim or the `address` object of a backend
+  /// profile. Unknown keys are ignored, oversized values dropped.
+  static SocialAddress? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final address = SocialAddress(
+      formatted: _boundedString(json['formatted']),
+      streetAddress: _boundedString(json['street_address']),
+      locality: _boundedString(json['locality']),
+      region: _boundedString(json['region']),
+      postalCode: _boundedString(json['postal_code']),
+      country: _boundedString(json['country']),
+    );
+    return address.isEmpty ? null : address;
+  }
+
+  final String? formatted;
+
+  /// Street, house number and optional additional lines separated by `\n`.
+  final String? streetAddress;
+  final String? locality;
+  final String? region;
+  final String? postalCode;
+
+  /// Country name or ISO 3166-1 code, as delivered by the provider.
+  final String? country;
+
+  bool get isEmpty =>
+      formatted == null &&
+      streetAddress == null &&
+      locality == null &&
+      region == null &&
+      postalCode == null &&
+      country == null;
+
+  @override
+  String toString() => 'SocialAddress(<redacted>)';
+}
+
+/// Profile information about the signed-in user.
 ///
-/// Built either from validated ID token claims or from data your backend
-/// returned. [id] is the provider-scoped, stable subject identifier. Never
-/// use [email] as an account key: it can change and, depending on the
-/// provider, may be unverified.
+/// Built from validated ID token claims and/or from the `user` object your
+/// backend returned (which may include data it fetched from provider APIs,
+/// e.g. Google People API). [id] is the provider-scoped, stable subject
+/// identifier. Never use [email] or [phoneNumber] as an account key: they
+/// can change and may be unverified.
+///
+/// All fields except [id] come from the provider or the user and must be
+/// treated as unverified input unless the corresponding `*Verified` flag is
+/// `true`.
 @immutable
 class SocialUser {
   const SocialUser({
@@ -103,6 +158,9 @@ class SocialUser {
     this.givenName,
     this.familyName,
     this.pictureUrl,
+    this.phoneNumber,
+    this.phoneNumberVerified,
+    this.address,
   });
 
   factory SocialUser.fromIdToken(
@@ -113,8 +171,6 @@ class SocialUser {
     final given = token.givenName ?? hints['givenName'];
     final family = token.familyName ?? hints['familyName'];
     final composed = [given, family].whereType<String>().join(' ').trim();
-    final picture = token.picture;
-    final pictureUri = picture == null ? null : Uri.tryParse(picture);
     return SocialUser(
       providerId: providerId,
       id: token.subject!,
@@ -123,7 +179,32 @@ class SocialUser {
       name: token.name ?? (composed.isEmpty ? null : composed),
       givenName: given,
       familyName: family,
-      pictureUrl: pictureUri?.isScheme('https') == true ? pictureUri : null,
+      pictureUrl: _httpsUri(token.picture),
+      phoneNumber: token.phoneNumber,
+      phoneNumberVerified: token.phoneNumberVerified,
+      address: SocialAddress.fromJson(token.claims['address']),
+    );
+  }
+
+  /// Parses the `user` object of a backend response. Keys use the OIDC
+  /// standard claim names (`sub`, `given_name`, `phone_number`, ...).
+  /// Returns `null` if no subject is present.
+  static SocialUser? fromJson(String providerId, Object? json) {
+    if (json is! Map) return null;
+    final id = _boundedString(json['sub']);
+    if (id == null) return null;
+    return SocialUser(
+      providerId: providerId,
+      id: id,
+      email: _boundedString(json['email']),
+      emailVerified: _bool(json['email_verified']),
+      name: _boundedString(json['name']),
+      givenName: _boundedString(json['given_name']),
+      familyName: _boundedString(json['family_name']),
+      pictureUrl: _httpsUri(_boundedString(json['picture'], 2048)),
+      phoneNumber: _boundedString(json['phone_number']),
+      phoneNumberVerified: _bool(json['phone_number_verified']),
+      address: SocialAddress.fromJson(json['address']),
     );
   }
 
@@ -136,8 +217,58 @@ class SocialUser {
   final String? familyName;
   final Uri? pictureUrl;
 
+  /// E.164 format if the provider follows OIDC, e.g. `+491711234567`.
+  final String? phoneNumber;
+  final bool? phoneNumberVerified;
+  final SocialAddress? address;
+
+  /// Fills gaps in this profile with values from [other] (same subject).
+  /// Values already present here win.
+  SocialUser mergeWith(SocialUser? other) {
+    if (other == null || other.id != id || other.providerId != providerId) {
+      return this;
+    }
+    return SocialUser(
+      providerId: providerId,
+      id: id,
+      email: email ?? other.email,
+      emailVerified: email != null ? emailVerified : other.emailVerified,
+      name: name ?? other.name,
+      givenName: givenName ?? other.givenName,
+      familyName: familyName ?? other.familyName,
+      pictureUrl: pictureUrl ?? other.pictureUrl,
+      phoneNumber: phoneNumber ?? other.phoneNumber,
+      phoneNumberVerified: phoneNumber != null
+          ? phoneNumberVerified
+          : other.phoneNumberVerified,
+      address: address ?? other.address,
+    );
+  }
+
   @override
   String toString() => 'SocialUser(provider: $providerId, id: <redacted>)';
+}
+
+String? _boundedString(Object? value, [int maxLength = 512]) {
+  if (value is! String) return null;
+  final trimmed = value.trim();
+  if (trimmed.isEmpty || trimmed.length > maxLength) return null;
+  return trimmed;
+}
+
+bool? _bool(Object? value) {
+  if (value is bool) return value;
+  if (value == 'true') return true;
+  if (value == 'false') return false;
+  return null;
+}
+
+Uri? _httpsUri(String? value) {
+  if (value == null) return null;
+  final uri = Uri.tryParse(value);
+  return uri != null && uri.isScheme('https') && uri.host.isNotEmpty
+      ? uri
+      : null;
 }
 
 /// Final result of [SocialLogin.signIn].

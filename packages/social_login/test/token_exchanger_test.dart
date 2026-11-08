@@ -213,6 +213,28 @@ void main() {
         'nonce': 'n-1',
       });
       expect(result.session, {'sessionToken': 's-1'});
+      expect(result.user, isNull);
+    });
+
+    test('maps the backend user profile', () async {
+      final exchanger = BackendTokenExchanger(
+        endpoint: Uri.parse('https://api.example/auth/social'),
+        httpClient: MockClient(
+          (_) async => jsonResponse({
+            'sessionToken': 's-1',
+            'user': {
+              'sub': 'u1',
+              'given_name': 'Ada',
+              'phone_number': '+491711234567',
+              'address': {'locality': 'Berlin'},
+            },
+          }),
+        ),
+      );
+      final result = await exchanger.exchange(grant(), google);
+      expect(result.user!.id, 'u1');
+      expect(result.user!.phoneNumber, '+491711234567');
+      expect(result.user!.address!.locality, 'Berlin');
     });
 
     test('maps 401 to a security violation', () async {

@@ -21,10 +21,20 @@ class SigningIn extends AuthState {
 }
 
 class SignedIn extends AuthState {
-  const SignedIn({required this.providerId, this.displayName, this.email});
+  const SignedIn({
+    required this.providerId,
+    required this.accountKey,
+    this.user,
+  });
   final String providerId;
-  final String? displayName;
-  final String? email;
+
+  /// Stable key of the account (`provider:subject`), used to store the
+  /// profile. Never derived from the e-mail address.
+  final String accountKey;
+
+  /// Profile data delivered by the provider during this sign-in. `null`
+  /// after a session restore.
+  final SocialUser? user;
 }
 
 /// Glue between the UI and [SocialLogin]. Replace this class with your
@@ -52,13 +62,12 @@ class AuthController extends ChangeNotifier {
       final raw = await _store.read(_sessionKey);
       if (raw == null) return;
       final data = json.decode(raw) as Map<String, Object?>;
-      _set(
-        SignedIn(
-          providerId: data['provider'] as String? ?? '?',
-          displayName: data['name'] as String?,
-          email: data['email'] as String?,
-        ),
-      );
+      final provider = data['provider'];
+      final accountKey = data['accountKey'];
+      if (provider is! String || accountKey is! String) {
+        throw const FormatException('incomplete session');
+      }
+      _set(SignedIn(providerId: provider, accountKey: accountKey));
     } on Object {
       // Corrupt or undecryptable (e.g. after a backup restore): start fresh.
       await _store.delete(_sessionKey);
@@ -73,24 +82,26 @@ class AuthController extends ChangeNotifier {
       final user = result.user;
       final session = result.session;
 
-      // Persist only what the backend issued (your own session token).
-      // Provider access tokens from a direct exchange are kept in memory.
+      final accountKey = accountKeyFor(result.providerId, user);
+
+      // Persist only what the backend issued (your own session token) plus
+      // the account key. Provider tokens from a direct exchange and the
+      // profile data are not written here.
       if (session != null) {
         await _store.write(
           _sessionKey,
           json.encode({
             ...session,
             'provider': result.providerId,
-            if (user?.name != null) 'name': user!.name,
-            if (user?.email != null) 'email': user!.email,
+            'accountKey': accountKey,
           }),
         );
       }
       _set(
         SignedIn(
           providerId: result.providerId,
-          displayName: user?.name ?? session?['name'] as String?,
-          email: user?.email ?? session?['email'] as String?,
+          accountKey: accountKey,
+          user: user,
         ),
       );
     } on SocialLoginException catch (e) {
@@ -99,6 +110,11 @@ class AuthController extends ChangeNotifier {
       _set(SignedOut(error: e.isCancellation ? null : _messageFor(e)));
     }
   }
+
+  /// `provider:subject`. Providers without identity data in a direct
+  /// exchange (e.g. X, GitHub) fall back to a per-provider key.
+  static String accountKeyFor(String providerId, SocialUser? user) =>
+      '$providerId:${user?.id ?? 'local'}';
 
   Future<void> signOut() async {
     await _store.delete(_sessionKey);
