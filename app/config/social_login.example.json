@@ -1,0 +1,33 @@
+{
+  "BACKEND_URL": "https://api.example.com/auth/social",
+
+  "GOOGLE_CLIENT_ID": "1234567890-abcdef.apps.googleusercontent.com",
+  "GOOGLE_REDIRECT_URI": "com.googleusercontent.apps.1234567890-abcdef:/oauth2redirect",
+
+  "APPLE_BUNDLE_ID": "com.example.socialLoginDemo",
+  "APPLE_SERVICE_ID": "com.example.socialLoginDemo.web",
+  "APPLE_WEB_REDIRECT_URI": "https://api.example.com/auth/apple/callback",
+  "APPLE_WEB_CALLBACK_URI": "com.example.socialdemo:/apple",
+
+  "MICROSOFT_CLIENT_ID": "00000000-0000-0000-0000-000000000000",
+  "MICROSOFT_TENANT": "common",
+  "MICROSOFT_REDIRECT_URI": "com.example.socialdemo:/microsoft",
+
+  "FACEBOOK_APP_ID": "1234567890",
+  "FACEBOOK_REDIRECT_URI": "https://api.example.com/auth/bridge/facebook",
+  "FACEBOOK_CALLBACK_URI": "com.example.socialdemo:/facebook",
+
+  "AMAZON_CLIENT_ID": "amzn1.application-oa2-client.0000",
+  "AMAZON_REDIRECT_URI": "https://api.example.com/auth/bridge/amazon",
+  "AMAZON_CALLBACK_URI": "com.example.socialdemo:/amazon",
+
+  "GITHUB_CLIENT_ID": "Iv1.0000000000000000",
+  "GITHUB_REDIRECT_URI": "com.example.socialdemo:/github",
+
+  "LINKEDIN_CLIENT_ID": "00000000000000",
+  "LINKEDIN_REDIRECT_URI": "https://api.example.com/auth/bridge/linkedin",
+  "LINKEDIN_CALLBACK_URI": "com.example.socialdemo:/linkedin",
+
+  "X_CLIENT_ID": "AAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+  "X_REDIRECT_URI": "com.example.socialdemo:/x"
+}
