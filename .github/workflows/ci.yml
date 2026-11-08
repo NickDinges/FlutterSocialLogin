@@ -28,3 +28,10 @@ jobs:
           flutter pub get
           flutter analyze
           flutter test
+      - name: Backend – analyze & test
+        working-directory: backend
+        run: |
+          dart pub get
+          dart format --output=none --set-exit-if-changed lib test bin
+          dart analyze
+          dart test

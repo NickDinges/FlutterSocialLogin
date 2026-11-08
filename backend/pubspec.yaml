@@ -1,0 +1,17 @@
+name: social_login_backend
+description: Backend for social_login - token exchange, verification, sessions, audit logging.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.8.0
+dependencies:
+  crypto: ^3.0.8
+  http: ^1.6.0
+  logging: ^1.3.0
+  pointycastle: ^4.0.0
+  shelf: ^1.4.3
+  shelf_router: ^1.1.5
+dev_dependencies:
+  lints: ^6.1.0
+  test: ^1.33.0
