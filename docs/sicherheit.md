@@ -54,7 +54,7 @@ Secrets übergibst du dem Backend als Datei (`<NAME>_FILE=/pfad`), nicht als Kom
 ## 3. Konten und Identität
 
 > [!CAUTION]
-> **Konten nie automatisch über die E-Mail-Adresse verknüpfen.** Beispiel: Jemand legt bei einem Anbieter ein Konto mit deiner E-Mail an, ohne sie zu bestätigen, und meldet sich damit bei dir an. Er wäre dann in deinem Konto. Das Backend identifiziert Nutzer deshalb nur über `(Anbieter, sub)`. Wer verknüpfen will, macht das als ausdrückliche Aktion eines angemeldeten Nutzers.
+> **Konten nie automatisch über die E-Mail-Adresse verknüpfen** (sicheres Vorgehen bei bestehenden Passwort-Konten: [migration-passwort-login.md](migration-passwort-login.md#3-kontozuordnung-der-kritische-teil)). Beispiel: Jemand legt bei einem Anbieter ein Konto mit deiner E-Mail an, ohne sie zu bestätigen, und meldet sich damit bei dir an. Er wäre dann in deinem Konto. Das Backend identifiziert Nutzer deshalb nur über `(Anbieter, sub)`. Wer verknüpfen will, macht das als ausdrückliche Aktion eines angemeldeten Nutzers.
 
 > [!CAUTION]
 > **Ein ID-Token, das die App schickt, nie ohne Signaturprüfung akzeptieren.** Das Backend prüft die Signatur. Wer ein eigenes Backend baut, muss das ebenfalls tun: nur `RS256`/`ES256` per Allowlist, niemals `none` oder `HS256`.
