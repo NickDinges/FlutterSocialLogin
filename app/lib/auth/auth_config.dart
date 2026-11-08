@@ -1,3 +1,9 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/io_client.dart';
 import 'package:social_login/social_login.dart';
 
 /// Builds the provider list from compile-time configuration
@@ -13,9 +19,26 @@ class AuthConfig {
 
   static bool get hasBackend => backendUrl.isNotEmpty;
 
+  /// PEM of a local development CA (mkcert), see docs/tls-setup.md.
+  /// Needed on Android: Dart does not trust user-installed CAs there.
+  static const String _devRootCa = String.fromEnvironment('DEV_ROOT_CA_PEM');
+
   static TokenExchanger createExchanger() => hasBackend
-      ? BackendTokenExchanger(endpoint: Uri.parse(backendUrl))
+      ? BackendTokenExchanger(
+          endpoint: Uri.parse(backendUrl),
+          httpClient: _devHttpClient(),
+        )
       : DirectTokenExchanger();
+
+  /// HTTP client that additionally trusts the development CA. Never active
+  /// in release builds, so a release can never trust a private CA.
+  static http.Client? _devHttpClient() {
+    if (kReleaseMode || _devRootCa.isEmpty) return null;
+    final context = SecurityContext(withTrustedRoots: true)
+      ..setTrustedCertificatesBytes(utf8.encode(_devRootCa));
+    debugPrint('social_login: trusting DEV_ROOT_CA_PEM (debug build only)');
+    return IOClient(HttpClient(context: context));
+  }
 
   static List<SocialProvider> createProviders() {
     final providers = <SocialProvider>[

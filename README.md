@@ -51,4 +51,8 @@ cd app && flutter test && flutter analyze
 cd backend && dart test && dart analyze
 ```
 
-Lokal mit Backend: Starte `backend` (siehe dessen README) und setze in `app/config/social_login.json` den Wert `BACKEND_URL`, z. B. auf `https://<dein-host>/auth/social`. Die App akzeptiert nur HTTPS. Für lokale Tests brauchst du deshalb einen TLS-Tunnel oder einen Reverse Proxy.
+Lokal mit Backend: Die App akzeptiert nur HTTPS. **[docs/tls-setup.md](docs/tls-setup.md)** beschreibt, wie du das Backend kostenlos mit TLS betreibst:
+
+* lokal auf macOS mit mkcert und nginx; ein einziges Skript erledigt das: `deploy/macos/setup-local-tls.sh`
+* öffentlich mit Let's Encrypt (macOS oder Linux)
+* über einen Cloudflare Tunnel

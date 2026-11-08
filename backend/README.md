@@ -10,6 +10,8 @@ set -a && . ./.env && set +a
 dart run bin/server.dart                   # oder: docker build -t social-login-backend .
 ```
 
+Für den Betrieb mit TLS siehe **[docs/tls-setup.md](../docs/tls-setup.md)**: nginx, macOS lokal mit mkcert, öffentlich mit Let's Encrypt, Cloudflare Tunnel, Dienste und Log-Rotation.
+
 ## Endpunkte
 
 | Methode und Pfad | Zweck |
@@ -123,5 +125,6 @@ Die Tests nutzen echte RSA- und EC-Schlüssel. Sie decken ab:
 
 * `InMemoryUserStore` und `InMemorySessionStore` durch eine Datenbank ersetzen. Die Interfaces `UserStore` und `SessionStore` sind dafür vorbereitet.
 * Bei mehreren Instanzen das Rate-Limit in Redis oder im Proxy umsetzen.
-* TLS am Reverse Proxy terminieren und dessen IP in `TRUSTED_PROXIES` eintragen.
+* TLS am Reverse Proxy terminieren und dessen IP in `TRUSTED_PROXIES` eintragen (siehe [docs/tls-setup.md](../docs/tls-setup.md)).
+* `SIGHUP` öffnet das Audit-Log neu (für logrotate/newsyslog). `PID_FILE` schreibt die PID in eine Datei.
 * Profil- und Einwilligungs-Sync der App ergänzen (`PUT /me/profile`), damit die Einwilligungsnachweise serverseitig liegen.

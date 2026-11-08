@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Renews Let's Encrypt certificates twice a day (certbot only renews when
+  due) and reloads nginx afterwards. Homebrew does not set this up.
+    sudo cp com.example.certbot-renew.plist /Library/LaunchDaemons/
+    sudo chown root:wheel /Library/LaunchDaemons/com.example.certbot-renew.plist
+    sudo chmod 644 /Library/LaunchDaemons/com.example.certbot-renew.plist
+    sudo launchctl bootstrap system /Library/LaunchDaemons/com.example.certbot-renew.plist
+  Test: sudo certbot renew (with the dry-run option)
+  Intel Macs: replace /opt/homebrew with /usr/local.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.example.certbot-renew</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/opt/homebrew/bin/certbot</string>
+    <string>renew</string>
+    <string>--quiet</string>
+    <string>--deploy-hook</string>
+    <string>/opt/homebrew/bin/nginx -s reload</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <array>
+    <dict><key>Hour</key><integer>3</integer><key>Minute</key><integer>17</integer></dict>
+    <dict><key>Hour</key><integer>15</integer><key>Minute</key><integer>17</integer></dict>
+  </array>
+  <key>StandardOutPath</key><string>/var/log/certbot-renew.log</string>
+  <key>StandardErrorPath</key><string>/var/log/certbot-renew.log</string>
+</dict>
+</plist>

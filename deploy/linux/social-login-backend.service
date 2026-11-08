@@ -1,0 +1,52 @@
+# /etc/systemd/system/social-login-backend.service
+#   sudo install -m 755 build/server /opt/social-login-backend/server
+#   sudo install -d -m 700 /etc/social-login-backend
+#   sudo cp .env /etc/social-login-backend/env && sudo chmod 600 /etc/social-login-backend/env
+#   sudo systemctl daemon-reload && sudo systemctl enable --now social-login-backend
+#   journalctl -u social-login-backend -f
+[Unit]
+Description=Social login backend
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/opt/social-login-backend/server
+ExecReload=/bin/kill -HUP $MAINPID
+EnvironmentFile=/etc/social-login-backend/env
+Environment=HOST=127.0.0.1
+Environment=PORT=8081
+Environment=TRUSTED_PROXIES=127.0.0.1,::1
+Environment=AUDIT_LOG_FILE=/var/log/social-login-backend/audit.jsonl
+# Secrets are handed over by systemd, readable only by this service:
+LoadCredential=apple_key:/etc/social-login-backend/apple_auth_key.p8
+Environment=APPLE_PRIVATE_KEY_FILE=%d/apple_key
+Restart=on-failure
+RestartSec=5
+
+# Hardening
+DynamicUser=yes
+LogsDirectory=social-login-backend
+LogsDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+
+[Install]
+WantedBy=multi-user.target
