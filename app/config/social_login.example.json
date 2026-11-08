@@ -6,7 +6,7 @@
 
   "APPLE_BUNDLE_ID": "com.example.socialLoginDemo",
   "APPLE_SERVICE_ID": "com.example.socialLoginDemo.web",
-  "APPLE_WEB_REDIRECT_URI": "https://api.example.com/auth/apple/callback",
+  "APPLE_WEB_REDIRECT_URI": "https://api.example.com/auth/bridge/apple",
   "APPLE_WEB_CALLBACK_URI": "com.example.socialdemo:/apple",
 
   "MICROSOFT_CLIENT_ID": "00000000-0000-0000-0000-000000000000",

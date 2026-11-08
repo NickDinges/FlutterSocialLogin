@@ -5,7 +5,10 @@ Ein Flutter-Projekt mit Social Logins für Google, Apple, Facebook, Microsoft, A
 ```
 packages/social_login/   wiederverwendbares Plugin, das in bestehende Apps eingebunden wird
 app/                     Demo-App, die zeigt, wie man es integriert
+backend/                 Dart-Backend (shelf): Code-Austausch, Signaturprüfung, Sessions, Audit-Log
 ```
+
+Das Backend, sein Logging und Audit-Log sowie die Variablen beschreibt **[backend/README.md](backend/README.md)**.
 
 Sicherheitsmodell, Backend-Anforderungen und das Setup pro Anbieter beschreibt **[packages/social_login/README.md](packages/social_login/README.md)**.
 
@@ -45,4 +48,7 @@ Jede Entscheidung wird als `ConsentRecord` gespeichert, mit Zweck, Ja/Nein, Zeit
 ```bash
 cd packages/social_login && flutter test && flutter analyze
 cd app && flutter test && flutter analyze
+cd backend && dart test && dart analyze
 ```
+
+Lokal mit Backend: Starte `backend` (siehe dessen README) und setze in `app/config/social_login.json` den Wert `BACKEND_URL`, z. B. auf `https://<dein-host>/auth/social`. Die App akzeptiert nur HTTPS. Für lokale Tests brauchst du deshalb einen TLS-Tunnel oder einen Reverse Proxy.
