@@ -2,6 +2,9 @@
 
 Gekapseltes, sicherheitsorientiertes Social-Login-Modul für Flutter (Android, iOS, macOS).
 
+> [!CAUTION]
+> Gefahren und die Checkliste vor dem Livegang stehen gesammelt in [docs/sicherheit.md](../../docs/sicherheit.md). Der native Code (Kotlin/Swift) wurde noch nicht auf echten Geräten gebaut, siehe [docs/bekannte-grenzen.md](../../docs/bekannte-grenzen.md).
+
 | Anbieter | Klasse | Protokoll | Direkt-Austausch ohne Backend |
 |---|---|---|---|
 | Apple | `AppleProvider` | Nativ (iOS/macOS) bzw. OIDC-Web-Flow | nur Identität (nativ), sonst ✗ |
@@ -138,6 +141,9 @@ Alle Werte werden defensiv geparst: falsche Typen, leere Werte und zu lange Wert
 * **`SecureSessionStore`**: Keychain mit `first_unlock_this_device` (keine iCloud-Synchronisierung) bzw. Speicher, der mit einem Android-Keystore-Schlüssel verschlüsselt ist.
 
 ### Was dein Backend tun MUSS
+
+> [!CAUTION]
+> Ohne diese Prüfungen im Backend ist der Login **nicht sicher**. Das mitgelieferte Backend in [`backend/`](../../backend/README.md) setzt sie alle um.
 
 Das ID-Token wird auf dem Gerät **nicht** kryptografisch verifiziert. Clientseitige Kryptografie mit JWKS-Abruf wäre zusätzlicher Code, der Sicherheit nur vortäuscht, denn ein kompromittiertes Gerät kann jede Prüfung umgehen. Die Vertrauensentscheidung fällt deshalb im Backend:
 
