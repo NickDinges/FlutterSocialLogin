@@ -1,0 +1,38 @@
+name: social_login
+description: >-
+  Secure, dependency-light social sign-in (Google, Apple, Facebook, Microsoft,
+  Amazon, GitHub, LinkedIn, X, any OpenID Connect provider) using the
+  Authorization Code flow with PKCE in the system browser.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.8.0
+  flutter: '>=3.32.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Maintained by the Dart team.
+  crypto: ^3.0.6
+  http: ^1.4.0
+  # De-facto standard for Keychain / Keystore access.
+  flutter_secure_storage: ^10.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.example.social_login
+        pluginClass: SocialLoginPlugin
+      ios:
+        pluginClass: SocialLoginPlugin
+        sharedDarwinSource: true
+      macos:
+        pluginClass: SocialLoginPlugin
+        sharedDarwinSource: true
